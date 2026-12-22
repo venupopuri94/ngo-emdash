@@ -2,89 +2,111 @@
   "$schema": "https://emdashcms.com/seed.schema.json",
   "version": "1",
   "meta": {
-    "name": "Green Earth Blog",
-    "description": "Isolated blog instance for Green Earth"
+    "name": "Green Earth Stories",
+    "description": "5 starter stories for Green Earth"
   },
-  "settings": {
-    "title": "Green Earth",
-    "tagline": "Restoring watersheds, native forests, and local livelihoods"
-  },
-  "collections": [
-    {
-      "slug": "posts",
-      "label": "Posts",
-      "labelSingular": "Post",
-      "supports": ["drafts", "revisions", "seo", "search"],
-      "urlPattern": "/{slug}",
-      "fields": [
-        { "slug": "title", "label": "Title", "type": "string", "required": true },
-        { "slug": "excerpt", "label": "Excerpt", "type": "text" },
-        { "slug": "author_name", "label": "Author Name", "type": "string" },
-        { "slug": "featured_image", "label": "Featured Image", "type": "image" },
-        { "slug": "content", "label": "Content", "type": "portableText", "required": true }
-      ]
-    }
-  ],
   "taxonomies": [
     {
       "name": "category",
-      "label": "Categories",
-      "hierarchical": true,
-      "collections": ["posts"]
+      "terms": [
+        { "slug": "impact-reports", "label": "Impact Reports", "sortOrder": 1 },
+        { "slug": "reforestation", "label": "Reforestation", "sortOrder": 2 },
+        { "slug": "clean-energy", "label": "Clean Energy", "sortOrder": 3 },
+        { "slug": "soil-health", "label": "Soil Health", "sortOrder": 4 }
+      ]
     },
     {
       "name": "tag",
-      "label": "Tags",
-      "hierarchical": false,
-      "collections": ["posts"]
+      "terms": [
+        { "slug": "water", "label": "Water" },
+        { "slug": "conservation", "label": "Conservation" },
+        { "slug": "trees", "label": "Trees" },
+        { "slug": "solar", "label": "Solar" },
+        { "slug": "farming", "label": "Farming" },
+        { "slug": "biodiversity", "label": "Biodiversity" }
+      ]
     }
   ],
-  "content": {
-    "posts": [
-      {
-        "id": "post-green-earth-watershed-update",
-        "slug": "watershed-update",
-        "status": "published",
-        "data": {
-          "title": "Watershed Restoration Update: Five Check Dams Replenish Local Wells",
-          "excerpt": "Post-monsoon measurements show groundwater levels rising by 1.8 metres across three participating villages.",
-          "author_name": "Karthik Verma",
-          "content": [
-            {
-              "_type": "block",
-              "style": "normal",
-              "children": [
-                {
-                  "_type": "span",
-                  "text": "Five stone-and-earth check dams built with local self-help groups captured over 14 million litres of rainwater this season."
-                }
-              ]
-            },
-            {
-              "_type": "block",
-              "style": "h2",
-              "children": [
-                { "_type": "span", "text": "Next Steps" }
-              ]
-            },
-            {
-              "_type": "block",
-              "style": "normal",
-              "children": [
-                {
-                  "_type": "span",
-                  "text": "Green Earth volunteers will plant 3,000 native saplings along the catchment ridge ahead of the next planting window."
-                }
-              ]
-            }
-          ]
-        },
-        "terms": {
-          "category": ["impact-reports"],
-          "tag": ["water", "conservation"]
-        },
-        "publishedAt": "2026-12-15T10:30:00.000Z"
-      }
-    ]
-  }
+  "stories": [
+    {
+      "slug": "watershed-update",
+      "title": "Watershed Restoration Update: Five Check Dams Replenish Local Wells",
+      "image": { "file": "watershed-update.jpg", "alt": "Newly built stone check dam holding clear rainwater surrounded by green hills" },
+      "excerpt": "Post-monsoon measurements show groundwater levels rising by 1.8 metres across three participating villages.",
+      "authorName": "Karthik Verma",
+      "publishedAt": "2026-12-19T10:30:00.000Z",
+      "categories": ["impact-reports"],
+      "tags": ["water", "conservation"],
+      "paragraphs": [
+        { "type": "normal", "text": "Five stone-and-earth check dams built with local self-help groups captured over 14 million litres of rainwater this season." },
+        { "type": "h2", "text": "Measured Groundwater Recovery" },
+        { "type": "normal", "text": "Community water stewards recorded an average rise of 1.8 metres across 26 monitored open wells within four weeks of the monsoon." },
+        { "type": "normal", "text": "Next season, we will reinforce spillway channels and extend contour trenching along the upper ridge." }
+      ]
+    },
+    {
+      "slug": "native-sapling-drive",
+      "title": "3,000 Native Saplings Planted Along Degraded Catchment Ridges",
+      "image": { "file": "native-sapling-drive.jpg", "alt": "Volunteers planting young native tree saplings along a hillside ridge" },
+      "excerpt": "Resident volunteers planted drought-resilient native species to curb topsoil erosion and revive local biodiversity.",
+      "authorName": "Priya Menon",
+      "publishedAt": "2026-12-11T07:15:00.000Z",
+      "categories": ["reforestation"],
+      "tags": ["trees", "conservation", "biodiversity"],
+      "paragraphs": [
+        { "type": "normal", "text": "Over 180 volunteers joined our dawn planting drive, restoring 12 hectares of degraded ridge land with native trees and grasses." },
+        { "type": "h2", "text": "Why Native Species Matter" },
+        { "type": "normal", "text": "Unlike fast-growing monocultures, native saplings stabilize slopes, support pollinators, and survive long dry spells with minimal irrigation." },
+        { "type": "normal", "text": "Village youth groups will monitor survival rates every quarter and replace any damaged seedlings ahead of summer." }
+      ]
+    },
+    {
+      "slug": "solar-irrigation-launch",
+      "title": "Solar-Powered Water Pumps Bring Clean Irrigation to 45 Small Farms",
+      "image": { "file": "solar-irrigation-launch.jpg", "alt": "Clean water flowing into a stone irrigation channel beside solar panels" },
+      "excerpt": "Switching from diesel pumps cuts annual fuel costs for farmers while lowering village carbon emissions.",
+      "authorName": "Siddharth Kulkarni",
+      "publishedAt": "2026-12-03T09:45:00.000Z",
+      "categories": ["clean-energy"],
+      "tags": ["solar", "water", "farming"],
+      "paragraphs": [
+        { "type": "normal", "text": "Three shared solar pumping stations now deliver reliable daytime irrigation across 45 smallholder farms without noisy diesel generators." },
+        { "type": "h2", "text": "Shared Energy, Lower Costs" },
+        { "type": "normal", "text": "Farmers contribute a modest monthly maintenance fee into a village-managed fund, saving roughly 60% compared to previous diesel expenses." },
+        { "type": "normal", "text": "Drip lines paired with the solar pumps also cut overall water draw by nearly a third." }
+      ]
+    },
+    {
+      "slug": "community-solar-microgrid",
+      "title": "Community Solar Microgrid Brings 24/7 Clean Power to Two Remote Villages",
+      "image": { "file": "community-solar-microgrid.jpg", "alt": "Rooftop solar panels and battery charging station at a sunlit village community center" },
+      "excerpt": "A rooftop solar array and shared battery bank now power evening study rooms, health clinic refrigeration, and micro-enterprises.",
+      "authorName": "Divya Krishnan",
+      "publishedAt": "2026-11-24T08:00:00.000Z",
+      "categories": ["clean-energy"],
+      "tags": ["solar", "conservation"],
+      "paragraphs": [
+        { "type": "normal", "text": "Two off-grid hamlets now have dependable, emission-free electricity around the clock after Green Earth commissioned a 15 kW rooftop solar microgrid." },
+        { "type": "h2", "text": "Powering Everyday Essentials" },
+        { "type": "normal", "text": "Excess daytime solar output charges portable home lanterns, powers a community water purifier, and keeps vaccine refrigeration running reliably." },
+        { "type": "normal", "text": "Four local youth technicians were trained to monitor inverters, clean panels, and manage preventive maintenance." }
+      ]
+    },
+    {
+      "slug": "regenerative-soil-composting",
+      "title": "Farmers Adopt Vermicomposting to Restore Soil Health Across 80 Acres",
+      "image": { "file": "regenerative-soil-composting.jpg", "alt": "Farmers holding rich organic vermicompost soil beside green vegetable beds" },
+      "excerpt": "Organic compost pits and cover cropping cut chemical fertilizer use while boosting seasonal vegetable yields.",
+      "authorName": "Arjun Patel",
+      "publishedAt": "2026-11-15T09:30:00.000Z",
+      "categories": ["soil-health"],
+      "tags": ["farming", "biodiversity", "conservation"],
+      "paragraphs": [
+        { "type": "normal", "text": "Sixty-two farming households partnered with Green Earth agronomists to convert crop residue and livestock waste into nutrient-rich vermicompost." },
+        { "type": "h2", "text": "Stronger Soil, Healthier Harvests" },
+        { "type": "normal", "text": "Soil tests after two seasons show higher organic carbon and improved moisture retention, helping fields weather dry weeks better." },
+        { "type": "normal", "text": "Participating farmers reduced synthetic fertilizer spending by 35% while reporting steady or improved crop quality." }
+      ]
+    }
+  ]
 }

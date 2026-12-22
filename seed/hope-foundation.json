@@ -2,89 +2,111 @@
   "$schema": "https://emdashcms.com/seed.schema.json",
   "version": "1",
   "meta": {
-    "name": "Hope Foundation Blog",
-    "description": "Isolated blog instance for Hope Foundation"
+    "name": "Hope Foundation Stories",
+    "description": "5 starter stories for Hope Foundation"
   },
-  "settings": {
-    "title": "Hope Foundation",
-    "tagline": "Expanding foundational literacy and nutrition for children"
-  },
-  "collections": [
-    {
-      "slug": "posts",
-      "label": "Posts",
-      "labelSingular": "Post",
-      "supports": ["drafts", "revisions", "seo", "search"],
-      "urlPattern": "/{slug}",
-      "fields": [
-        { "slug": "title", "label": "Title", "type": "string", "required": true },
-        { "slug": "excerpt", "label": "Excerpt", "type": "text" },
-        { "slug": "author_name", "label": "Author Name", "type": "string" },
-        { "slug": "featured_image", "label": "Featured Image", "type": "image" },
-        { "slug": "content", "label": "Content", "type": "portableText", "required": true }
-      ]
-    }
-  ],
   "taxonomies": [
     {
       "name": "category",
-      "label": "Categories",
-      "hierarchical": true,
-      "collections": ["posts"]
+      "terms": [
+        { "slug": "field-updates", "label": "Field Updates", "sortOrder": 1 },
+        { "slug": "nutrition", "label": "Nutrition", "sortOrder": 2 },
+        { "slug": "libraries", "label": "Libraries", "sortOrder": 3 },
+        { "slug": "community", "label": "Community", "sortOrder": 4 }
+      ]
     },
     {
       "name": "tag",
-      "label": "Tags",
-      "hierarchical": false,
-      "collections": ["posts"]
+      "terms": [
+        { "slug": "education", "label": "Education" },
+        { "slug": "literacy", "label": "Literacy" },
+        { "slug": "meals", "label": "Meals" },
+        { "slug": "volunteers", "label": "Volunteers" },
+        { "slug": "youth", "label": "Youth" },
+        { "slug": "health", "label": "Health" }
+      ]
     }
   ],
-  "content": {
-    "posts": [
-      {
-        "id": "post-hope-foundation-winter-literacy-camp",
-        "slug": "winter-literacy-camp",
-        "status": "published",
-        "data": {
-          "title": "Winter Literacy Camp Reaches 420 First-Generation Learners",
-          "excerpt": "Six weeks of phonics workshops, bilingual storybooks, and parent circles helped students jump two reading levels.",
-          "author_name": "Ananya Rao",
-          "content": [
-            {
-              "_type": "block",
-              "style": "normal",
-              "children": [
-                {
-                  "_type": "span",
-                  "text": "Over 420 primary school learners joined Hope Foundation's winter reading camp across eight community libraries."
-                }
-              ]
-            },
-            {
-              "_type": "block",
-              "style": "h2",
-              "children": [
-                { "_type": "span", "text": "Key Outcomes" }
-              ]
-            },
-            {
-              "_type": "block",
-              "style": "normal",
-              "children": [
-                {
-                  "_type": "span",
-                  "text": "Trained local fellows led small-group sessions every afternoon, pairing bilingual storybooks with take-home reading trackers for families."
-                }
-              ]
-            }
-          ]
-        },
-        "terms": {
-          "category": ["field-updates"],
-          "tag": ["education", "literacy"]
-        },
-        "publishedAt": "2026-12-10T09:00:00.000Z"
-      }
-    ]
-  }
+  "stories": [
+    {
+      "slug": "winter-literacy-camp",
+      "title": "Winter Literacy Camp Reaches 420 First-Generation Learners",
+      "image": { "file": "winter-literacy-camp.jpg", "alt": "Children reading colorful storybooks with a teacher in a sunlit library" },
+      "excerpt": "Six weeks of phonics workshops, bilingual storybooks, and parent circles helped students jump two reading levels.",
+      "authorName": "Ananya Rao",
+      "publishedAt": "2026-12-18T09:00:00.000Z",
+      "categories": ["field-updates"],
+      "tags": ["education", "literacy"],
+      "paragraphs": [
+        { "type": "normal", "text": "Over 420 primary school learners joined Hope Foundation's winter reading camp across eight community libraries." },
+        { "type": "h2", "text": "Key Outcomes" },
+        { "type": "normal", "text": "Trained local fellows led small-group sessions every afternoon, pairing bilingual storybooks with take-home reading trackers for families." },
+        { "type": "normal", "text": "Average reading fluency improved by two full grade levels over six weeks, and 88% of parents attended at least two storytelling circles." }
+      ]
+    },
+    {
+      "slug": "school-morning-meals",
+      "title": "Warm Morning Meals Boost Attendance Across 14 Rural Schools",
+      "image": { "file": "school-morning-meals.jpg", "alt": "Smiling school children enjoying hot morning meals in a sunlit courtyard" },
+      "excerpt": "Locally sourced breakfasts prepared by women-led kitchen collectives have cut morning absenteeism in half.",
+      "authorName": "Meera Nair",
+      "publishedAt": "2026-12-12T08:30:00.000Z",
+      "categories": ["nutrition"],
+      "tags": ["education", "meals", "health"],
+      "paragraphs": [
+        { "type": "normal", "text": "Good nutrition is the foundation of focused learning. This quarter, our morning meal program expanded to serve 1,850 students every school day." },
+        { "type": "h2", "text": "Community-Run Kitchens" },
+        { "type": "normal", "text": "Menus feature millets, seasonal vegetables, and lentils sourced from smallholder farmers within 15 kilometres of each school." },
+        { "type": "normal", "text": "Teachers report sharper concentration during early math and reading blocks, and morning attendance jumped from 74% to 92%." }
+      ]
+    },
+    {
+      "slug": "community-library-drive",
+      "title": "Volunteers Catalog 2,400 New Children’s Books for Village Libraries",
+      "image": { "file": "community-library-drive.jpg", "alt": "Young volunteers sorting and shelving children's books in a rural library" },
+      "excerpt": "Local youth fellows sorted, labeled, and delivered illustrated STEM and folklore titles to six new reading corners.",
+      "authorName": "Rohan Deshmukh",
+      "publishedAt": "2026-12-05T11:00:00.000Z",
+      "categories": ["libraries"],
+      "tags": ["literacy", "volunteers"],
+      "paragraphs": [
+        { "type": "normal", "text": "With support from community donors and educators, six new reading corners opened their doors this month with fresh shelves of bilingual books." },
+        { "type": "h2", "text": "Built for Young Readers" },
+        { "type": "normal", "text": "Every book was leveled by reading stage so first-time readers can independently pick stories they feel confident finishing." },
+        { "type": "normal", "text": "Weekend read-aloud hours now run in every village, giving older students leadership roles as peer reading mentors." }
+      ]
+    },
+    {
+      "slug": "youth-science-fair",
+      "title": "Annual Youth Science Fair Showcases 65 Student-Built Projects",
+      "image": { "file": "youth-science-fair.jpg", "alt": "Students demonstrating handmade solar lamps and water filters at a science fair" },
+      "excerpt": "Middle school teams presented low-cost water filters, solar lamps, and soil-moisture sensors built from everyday materials.",
+      "authorName": "Vikram Iyer",
+      "publishedAt": "2026-11-26T10:00:00.000Z",
+      "categories": ["field-updates"],
+      "tags": ["education", "youth"],
+      "paragraphs": [
+        { "type": "normal", "text": "More than 300 parents, teachers, and local engineers gathered at the district community hall to celebrate student curiosity and problem-solving." },
+        { "type": "h2", "text": "Hands-On STEM Learning" },
+        { "type": "normal", "text": "Over the past semester, Hope Foundation mentors ran weekly lab clubs focused on experimentation, measurement, and teamwork." },
+        { "type": "normal", "text": "Three winning student teams will now refine their prototypes for installation inside their own school campuses." }
+      ]
+    },
+    {
+      "slug": "parent-health-workshops",
+      "title": "Parent Wellness Circles Train 290 Families on Preventive Care",
+      "image": { "file": "parent-health-workshops.jpg", "alt": "Community nurse leading a nutrition and wellness workshop for parents" },
+      "excerpt": "Interactive sessions with nurses and nutritionists covered childhood vaccination, hygiene, and balanced home meals.",
+      "authorName": "Kavita Sharma",
+      "publishedAt": "2026-11-18T09:15:00.000Z",
+      "categories": ["community"],
+      "tags": ["health", "meals", "volunteers"],
+      "paragraphs": [
+        { "type": "normal", "text": "Healthy children learn better. This autumn, 290 parents completed our four-part wellness circle series across nine neighborhood centers." },
+        { "type": "h2", "text": "Practical Everyday Guidance" },
+        { "type": "normal", "text": "Community nurses demonstrated low-cost iron-rich recipes, clean water storage practices, and early warning signs for seasonal illness." },
+        { "type": "normal", "text": "Follow-up visits showed a 40% increase in timely wellness check-ups among participating families." }
+      ]
+    }
+  ]
 }

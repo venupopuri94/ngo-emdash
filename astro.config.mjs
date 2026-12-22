@@ -29,6 +29,10 @@ const sessionSlug = (process.env.NGO_NAME ?? "default")
 export default defineConfig({
   output: "server",
   adapter: node({ mode: "standalone" }),
+  cacheDir: `./.astro-${sessionSlug}`,
+  vite: {
+    cacheDir: `node_modules/.vite-${sessionSlug}`,
+  },
   session: {
     cookie: {
       name: `ngo_session_${sessionSlug}`,

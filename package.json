@@ -4,8 +4,12 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
-    "dev:hope": "ENV_FILE=.env.hope-foundation astro dev --port 4321",
-    "dev:green": "ENV_FILE=.env.green-earth astro dev --port 4322",
+    "dev:hope": "ENV_FILE=.env.hope-foundation PORT=4321 node scripts/ensure-db.mjs && ENV_FILE=.env.hope-foundation astro dev --port 4321",
+    "dev:green": "ENV_FILE=.env.green-earth PORT=4322 node scripts/ensure-db.mjs && ENV_FILE=.env.green-earth astro dev --port 4322",
+    "db:ensure": "node scripts/ensure-db.mjs",
+    "seed:hope": "ENV_FILE=.env.hope-foundation PORT=4321 node scripts/ensure-db.mjs && ENV_FILE=.env.hope-foundation node scripts/seed-stories.mjs seed/hope-foundation.json",
+    "seed:green": "ENV_FILE=.env.green-earth PORT=4322 node scripts/ensure-db.mjs && ENV_FILE=.env.green-earth node scripts/seed-stories.mjs seed/green-earth.json",
+    "seed:stories": "node scripts/seed-stories.mjs",
     "build": "astro build",
     "preview": "astro preview"
   },
