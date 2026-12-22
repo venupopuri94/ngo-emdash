@@ -1,0 +1,142 @@
+---
+import { decodeSlug, getEmDashCollection, getEmDashEntry } from "emdash";
+import { Image, PortableText } from "emdash/ui";
+import Base from "../layouts/Base.astro";
+import { estimateReadingTime, getMediaAbsoluteUrl } from "../lib/reading-time";
+
+const slug = decodeSlug(Astro.params.slug);
+if (!slug) return Astro.rewrite("/404");
+
+const ngoName = process.env.NGO_NAME ?? "NGO Blog";
+const ngoTagline = process.env.NGO_TAGLINE ?? "";
+const brandColor = process.env.NGO_BRAND_COLOR ?? "#0f766e";
+
+const [{ entry: post, error: postError, isPreview, cacheHint }, { entries: recentPosts }] =
+  await Promise.all([
+    getEmDashEntry("posts", slug),
+    getEmDashCollection("posts", { orderBy: { published_at: "desc" }, limit: 4 }),
+  ]);
+
+if (postError) throw postError;
+if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
+if (!post) return Astro.rewrite("/404");
+
+const relatedPosts = recentPosts.filter((p) => p.id !== post.id).slice(0, 2);
+const categories = post.data.terms?.category ?? [];
+const tags = post.data.terms?.tag ?? [];
+const authorName = post.data.author_name ?? ngoName;
+const authorInitials = authorName
+  .split(/\s+/)
+  .filter(Boolean)
+  .slice(0, 2)
+  .map((w) => w[0]?.toUpperCase() ?? "")
+  .join("");
+const formattedDate = post.data.publishedAt?.toLocaleDateString("en-IN", {
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+});
+const readingTime = estimateReadingTime(post.data.content);
+const ogImage = getMediaAbsoluteUrl(post.data.featured_image, Astro.url.origin);
+---
+
+<Base
+  title={post.data.title}
+  ngoName={ngoName}
+  ngoTagline={ngoTagline}
+  brandColor={brandColor}
+  description={post.data.excerpt ?? ngoTagline}
+  ogImage={ogImage}
+  ogType="article"
+>
+  <div class="article-wrap">
+    <a href="/" class="back-link">← All stories</a>
+
+    {isPreview && (
+      <div class="preview-banner">Unpublished preview mode</div>
+    )}
+
+    <article class="article-card">
+      {categories.length > 0 && (
+        <div class="article-categories">
+          {categories.map((cat) => (
+            <a href={`/category/${cat.slug}`} class="category-badge">{cat.label}</a>
+          ))}
+        </div>
+      )}
+
+      <h1 class="article-title">{post.data.title}</h1>
+      {post.data.excerpt && <p class="article-excerpt">{post.data.excerpt}</p>}
+
+      <div class="author-row">
+        <span class="author-avatar" aria-hidden="true">{authorInitials}</span>
+        <div>
+          <div class="author-name">{authorName}</div>
+          <div class="author-meta">
+            {formattedDate && (
+              <time datetime={post.data.publishedAt!.toISOString()}>
+                Published {formattedDate}
+              </time>
+            )}
+            {formattedDate && <span class="meta-dot"> • </span>}
+            <span>{readingTime}</span>
+          </div>
+        </div>
+      </div>
+
+      {post.data.featured_image && (
+        <div class="article-hero-image">
+          <Image image={post.data.featured_image} alt={post.data.featured_image.alt ?? post.data.title} priority />
+        </div>
+      )}
+
+      {post.data.content && (
+        <div class="prose">
+          <PortableText value={post.data.content} />
+        </div>
+      )}
+
+      <footer class="article-footer">
+        <div class="tags-row" style="margin: 0; padding: 0;">
+          {tags.map((tag) => (
+            <span class="tag-chip">#{tag.label}</span>
+          ))}
+        </div>
+        <a href="/" class="read-more">← Back to all stories</a>
+      </footer>
+    </article>
+
+    {relatedPosts.length > 0 && (
+      <section style="margin-top: 3rem;" aria-label="More stories">
+        <h2 style="font-size: 1.25rem; font-weight: 800; letter-spacing: -0.02em; margin: 0 0 1.25rem;">
+          More from {ngoName}
+        </h2>
+        <div class="posts-grid">
+          {relatedPosts.map((item) => (
+            <article class="post-card">
+              {item.data.featured_image ? (
+                <div class="post-card-media">
+                  <Image image={item.data.featured_image} alt={item.data.featured_image.alt ?? item.data.title} />
+                </div>
+              ) : (
+                <div class="post-card-accent" />
+              )}
+              <div class="post-card-body">
+                <div class="post-meta">
+                  {item.data.author_name && <span>{item.data.author_name}</span>}
+                  <span class="meta-dot">•</span>
+                  <span>{estimateReadingTime(item.data.content)}</span>
+                </div>
+                <h2>
+                  <a href={`/${item.id}`}>{item.data.title}</a>
+                </h2>
+                {item.data.excerpt && <p class="post-excerpt">{item.data.excerpt}</p>}
+                <a href={`/${item.id}`} class="read-more">Read story →</a>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+    )}
+  </div>
+</Base>

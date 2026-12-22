@@ -1,0 +1,112 @@
+---
+import { getEmDashCollection } from "emdash";
+import { Image } from "emdash/ui";
+import Base from "../layouts/Base.astro";
+import { estimateReadingTime } from "../lib/reading-time";
+
+const ngoName = process.env.NGO_NAME ?? "NGO Blog";
+const ngoTagline = process.env.NGO_TAGLINE ?? "";
+const brandColor = process.env.NGO_BRAND_COLOR ?? "#0f766e";
+
+const query = (Astro.url.searchParams.get("q") ?? "").trim();
+const normalized = query.toLowerCase();
+
+const { entries: allPosts, error } = await getEmDashCollection("posts", {
+  orderBy: { published_at: "desc" },
+  limit: 100,
+});
+if (error) throw error;
+
+const results = normalized
+  ? allPosts.filter((post) => {
+      const haystack = [
+        post.data.title,
+        post.data.excerpt ?? "",
+        post.data.author_name ?? "",
+      ]
+        .join(" ")
+        .toLowerCase();
+      return haystack.includes(normalized);
+    })
+  : [];
+
+function formatDate(date?: Date | null) {
+  if (!date) return null;
+  return date.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+}
+---
+
+<Base
+  title={query ? `Search: ${query}` : "Search"}
+  ngoName={ngoName}
+  ngoTagline={ngoTagline}
+  brandColor={brandColor}
+  description={`Search stories from ${ngoName}.`}
+>
+  <section class="hero">
+    <span class="hero-eyebrow">Search</span>
+    <h1>Search stories</h1>
+    <form method="GET" action="/search" style="display: flex; gap: 0.75rem; margin-top: 1.25rem; max-width: 560px; flex-wrap: wrap;">
+      <input
+        type="search"
+        name="q"
+        value={query}
+        placeholder="Search by title, topic, or author..."
+        aria-label="Search stories"
+        style="flex: 1; min-width: 220px; padding: 0.7rem 0.95rem; font: inherit; font-size: 0.98rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface);"
+      />
+      <button type="submit" class="btn-primary" style="width: auto; margin-top: 0; padding: 0.7rem 1.4rem;">
+        Search
+      </button>
+    </form>
+  </section>
+
+  {!query ? (
+    <div class="empty-state">
+      <h2>Find a story</h2>
+      <p>Enter a keyword above to search field updates and impact reports from {ngoName}.</p>
+    </div>
+  ) : results.length === 0 ? (
+    <div class="empty-state">
+      <h2>No results for "{query}"</h2>
+      <p><a href="/" class="read-more">Browse all stories →</a></p>
+    </div>
+  ) : (
+    <>
+      <p style="color: var(--muted); font-size: 0.92rem; margin: 0 0 1.25rem;">
+        Found {results.length} {results.length === 1 ? "story" : "stories"} matching "{query}".
+      </p>
+      <section class="posts-grid">
+        {results.map((post) => (
+          <article class="post-card">
+            {post.data.featured_image ? (
+              <div class="post-card-media">
+                <Image image={post.data.featured_image} alt={post.data.featured_image.alt ?? post.data.title} />
+              </div>
+            ) : (
+              <div class="post-card-accent" />
+            )}
+            <div class="post-card-body">
+              <div class="post-meta">
+                {post.data.author_name && <span>{post.data.author_name}</span>}
+                {post.data.author_name && post.data.publishedAt && <span class="meta-dot">•</span>}
+                {post.data.publishedAt && (
+                  <time datetime={post.data.publishedAt.toISOString()}>
+                    {formatDate(post.data.publishedAt)}
+                  </time>
+                )}
+                <span class="meta-dot">•</span>
+                <span>{estimateReadingTime(post.data.content)}</span>
+              </div>
+              <h2>
+                <a href={`/${post.id}`}>{post.data.title}</a>
+              </h2>
+              {post.data.excerpt && <p class="post-excerpt">{post.data.excerpt}</p>}
+              <a href={`/${post.id}`} class="read-more">Read story →</a>
+            </div>
+          </article>
+        ))}
+      </section>
+    </>
+  )}
+</Base>

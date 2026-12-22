@@ -1,0 +1,20 @@
+---
+import Base from "../layouts/Base.astro";
+
+const ngoName = process.env.NGO_NAME ?? "NGO Blog";
+const ngoTagline = process.env.NGO_TAGLINE ?? "";
+const brandColor = process.env.NGO_BRAND_COLOR ?? "#0f766e";
+
+Astro.response.status = 404;
+---
+
+<Base title="Page Not Found" ngoName={ngoName} ngoTagline={ngoTagline} brandColor={brandColor}>
+  <div class="empty-state" style="max-width: 560px; margin: 3rem auto;">
+    <span class="hero-eyebrow">404</span>
+    <h2 style="font-size: 1.75rem; margin-top: 0.5rem;">Page not found</h2>
+    <p>The story or page you're looking for doesn't exist or may have been moved.</p>
+    <p style="margin-top: 1.5rem;">
+      <a href="/" class="pill pill--active">← Back to all stories</a>
+    </p>
+  </div>
+</Base>

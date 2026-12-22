@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.astro/
+uploads/
+.env
+.env.*
+!.env.example
+emdash-env.d.ts
+data.db
+data.db-*
+.DS_Store

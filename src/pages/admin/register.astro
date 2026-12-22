@@ -1,0 +1,153 @@
+---
+import { randomBytes } from "node:crypto";
+import Base from "../../layouts/Base.astro";
+import { getPool } from "../../lib/db";
+import { hashPassword } from "../../lib/password";
+
+const ngoName = process.env.NGO_NAME ?? "NGO Blog";
+const ngoTagline = process.env.NGO_TAGLINE ?? "";
+const brandColor = process.env.NGO_BRAND_COLOR ?? "#0f766e";
+
+let errorMessage = "";
+let successMessage = "";
+let nameValue = "";
+let emailValue = "";
+
+if (Astro.request.method === "POST") {
+  const form = await Astro.request.formData();
+  const name = String(form.get("name") ?? "").trim();
+  const email = String(form.get("email") ?? "").trim().toLowerCase();
+  const password = String(form.get("password") ?? "");
+  const confirmPassword = String(form.get("confirm_password") ?? "");
+  nameValue = name;
+  emailValue = email;
+
+  if (!name || !email || !password) {
+    errorMessage = "All fields are required.";
+  } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    errorMessage = "Please enter a valid email address.";
+  } else if (password.length < 8) {
+    errorMessage = "Password must be at least 8 characters.";
+  } else if (password !== confirmPassword) {
+    errorMessage = "Passwords do not match.";
+  } else {
+    const pool = getPool();
+    const existing = await pool.query("SELECT id FROM users WHERE email = $1 LIMIT 1", [email]);
+
+    if (existing.rowCount && existing.rowCount > 0) {
+      Astro.response.status = 409;
+      errorMessage = "An account with this email already exists.";
+    } else {
+      const now = new Date().toISOString();
+      const userId = "USR_" + randomBytes(11).toString("hex").toUpperCase();
+      const passwordHash = hashPassword(password);
+
+      const client = await pool.connect();
+      try {
+        await client.query("BEGIN");
+        await client.query(
+          `INSERT INTO users (id, email, name, role, disabled, email_verified, created_at, updated_at)
+           VALUES ($1, $2, $3, 50, 1, 0, $4, $4)`,
+          [userId, email, name, now]
+        );
+        await client.query(
+          `INSERT INTO admin_passwords (user_id, password_hash, approved, updated_at)
+           VALUES ($1, $2, FALSE, $3)`,
+          [userId, passwordHash, now]
+        );
+        await client.query("COMMIT");
+      } catch (err) {
+        await client.query("ROLLBACK");
+        throw err;
+      } finally {
+        client.release();
+      }
+
+      successMessage =
+        "Account created! It is pending manual approval before you can sign in.";
+      nameValue = "";
+      emailValue = "";
+    }
+  }
+}
+---
+
+<Base title="Request Admin Access" ngoName={ngoName} ngoTagline={ngoTagline} brandColor={brandColor}>
+  <div class="login-wrap">
+    <div class="login-card">
+      <span class="hero-eyebrow">Admin Registration</span>
+      <h1 class="login-title">Request access to {ngoName}</h1>
+      <p class="login-subtitle">
+        New accounts must be approved manually in PostgreSQL/pgAdmin before login is enabled.
+      </p>
+
+      {errorMessage && (
+        <div class="alert-error" role="alert">{errorMessage}</div>
+      )}
+
+      {successMessage && (
+        <div class="alert-success" role="status">{successMessage}</div>
+      )}
+
+      <form method="POST" class="login-form">
+        <div class="form-field">
+          <label for="name">Full Name</label>
+          <input
+            id="name"
+            name="name"
+            type="text"
+            required
+            autocomplete="name"
+            value={nameValue}
+            placeholder="Your full name"
+          />
+        </div>
+
+        <div class="form-field">
+          <label for="email">Email</label>
+          <input
+            id="email"
+            name="email"
+            type="email"
+            required
+            autocomplete="email"
+            value={emailValue}
+            placeholder="admin@example.org"
+          />
+        </div>
+
+        <div class="form-field">
+          <label for="password">Password</label>
+          <input
+            id="password"
+            name="password"
+            type="password"
+            required
+            minlength="8"
+            autocomplete="new-password"
+            placeholder="Minimum 8 characters"
+          />
+        </div>
+
+        <div class="form-field">
+          <label for="confirm_password">Confirm Password</label>
+          <input
+            id="confirm_password"
+            name="confirm_password"
+            type="password"
+            required
+            minlength="8"
+            autocomplete="new-password"
+            placeholder="Re-enter your password"
+          />
+        </div>
+
+        <button type="submit" class="btn-primary">Create account</button>
+      </form>
+
+      <p class="login-hint">
+        Already approved? <a href="/admin/login">Sign in →</a>
+      </p>
+    </div>
+  </div>
+</Base>

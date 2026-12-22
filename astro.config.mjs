@@ -1,0 +1,32 @@
+import node from "@astrojs/node";
+import react from "@astrojs/react";
+import { defineConfig } from "astro/config";
+import emdash, { local } from "emdash/astro";
+import { postgres } from "emdash/db";
+
+const envFile = process.env.ENV_FILE;
+if (envFile) {
+  process.loadEnvFile(envFile);
+} else if (!process.env.DATABASE_URL) {
+  try {
+    process.loadEnvFile();
+  } catch {
+    // .env file is optional when env vars are injected externally
+  }
+}
+
+export default defineConfig({
+  output: "server",
+  adapter: node({ mode: "standalone" }),
+  integrations: [
+    react(),
+    emdash({
+      middleware: { outer: "./src/outer-middleware.ts" },
+      database: postgres({ connectionString: process.env.DATABASE_URL }),
+      storage: local({
+        directory: process.env.UPLOADS_DIR ?? "./uploads",
+        baseUrl: "/_emdash/api/media/file",
+      }),
+    }),
+  ],
+});

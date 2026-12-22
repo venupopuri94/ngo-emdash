@@ -1,0 +1,90 @@
+{
+  "$schema": "https://emdashcms.com/seed.schema.json",
+  "version": "1",
+  "meta": {
+    "name": "Green Earth Blog",
+    "description": "Isolated blog instance for Green Earth"
+  },
+  "settings": {
+    "title": "Green Earth",
+    "tagline": "Restoring watersheds, native forests, and local livelihoods"
+  },
+  "collections": [
+    {
+      "slug": "posts",
+      "label": "Posts",
+      "labelSingular": "Post",
+      "supports": ["drafts", "revisions", "seo", "search"],
+      "urlPattern": "/{slug}",
+      "fields": [
+        { "slug": "title", "label": "Title", "type": "string", "required": true },
+        { "slug": "excerpt", "label": "Excerpt", "type": "text" },
+        { "slug": "author_name", "label": "Author Name", "type": "string" },
+        { "slug": "featured_image", "label": "Featured Image", "type": "image" },
+        { "slug": "content", "label": "Content", "type": "portableText", "required": true }
+      ]
+    }
+  ],
+  "taxonomies": [
+    {
+      "name": "category",
+      "label": "Categories",
+      "hierarchical": true,
+      "collections": ["posts"]
+    },
+    {
+      "name": "tag",
+      "label": "Tags",
+      "hierarchical": false,
+      "collections": ["posts"]
+    }
+  ],
+  "content": {
+    "posts": [
+      {
+        "id": "post-green-earth-watershed-update",
+        "slug": "watershed-update",
+        "status": "published",
+        "data": {
+          "title": "Watershed Restoration Update: Five Check Dams Replenish Local Wells",
+          "excerpt": "Post-monsoon measurements show groundwater levels rising by 1.8 metres across three participating villages.",
+          "author_name": "Karthik Verma",
+          "content": [
+            {
+              "_type": "block",
+              "style": "normal",
+              "children": [
+                {
+                  "_type": "span",
+                  "text": "Five stone-and-earth check dams built with local self-help groups captured over 14 million litres of rainwater this season."
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "style": "h2",
+              "children": [
+                { "_type": "span", "text": "Next Steps" }
+              ]
+            },
+            {
+              "_type": "block",
+              "style": "normal",
+              "children": [
+                {
+                  "_type": "span",
+                  "text": "Green Earth volunteers will plant 3,000 native saplings along the catchment ridge ahead of the next planting window."
+                }
+              ]
+            }
+          ]
+        },
+        "terms": {
+          "category": ["impact-reports"],
+          "tag": ["water", "conservation"]
+        },
+        "publishedAt": "2026-12-15T10:30:00.000Z"
+      }
+    ]
+  }
+}

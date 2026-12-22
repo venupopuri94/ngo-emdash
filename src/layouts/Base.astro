@@ -1,0 +1,96 @@
+---
+import "../styles/global.css";
+
+interface Props {
+  title: string;
+  ngoName: string;
+  ngoTagline?: string;
+  brandColor?: string;
+  description?: string;
+  ogImage?: string;
+  ogType?: "website" | "article";
+  canonicalUrl?: string;
+}
+
+const {
+  title,
+  ngoName,
+  ngoTagline,
+  brandColor = "#0f766e",
+  description = ngoTagline || `Stories, field updates, and impact reports from ${ngoName}.`,
+  ogImage,
+  ogType = "website",
+  canonicalUrl = Astro.url.toString(),
+} = Astro.props;
+
+const fullTitle = `${title} | ${ngoName}`;
+const initials = ngoName
+  .split(/\s+/)
+  .filter(Boolean)
+  .slice(0, 2)
+  .map((word) => word[0]?.toUpperCase() ?? "")
+  .join("");
+const year = new Date().getFullYear();
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="alternate" type="application/rss+xml" title={`${ngoName} RSS Feed`} href="/rss.xml" />
+
+    <meta property="og:site_name" content={ngoName} />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    {ogImage && <meta property="og:image" content={ogImage} />}
+
+    <meta name="twitter:card" content={ogImage ? "summary_large_image" : "summary"} />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    {ogImage && <meta name="twitter:image" content={ogImage} />}
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body style={`--brand: ${brandColor};`}>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a href="/" class="brand-link">
+          <span class="brand-badge" aria-hidden="true">{initials}</span>
+          <span>{ngoName}</span>
+        </a>
+        <nav class="header-nav" aria-label="Primary">
+          <a href="/" class="nav-link">Stories</a>
+          <a href="/search" class="nav-link">Search</a>
+          <a href="/rss.xml" class="nav-link">RSS</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="site-main">
+      <div class="container">
+        <slot />
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <div>
+          <span class="footer-brand">{ngoName}</span>
+          {ngoTagline && <span> · {ngoTagline}</span>}
+        </div>
+        <div>© {year} {ngoName}</div>
+      </div>
+    </footer>
+  </body>
+</html>
