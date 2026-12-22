@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import node from "@astrojs/node";
 import react from "@astrojs/react";
 import { defineConfig } from "astro/config";
@@ -6,6 +7,11 @@ import { postgres } from "emdash/db";
 
 const envFile = process.env.ENV_FILE;
 if (envFile) {
+  if (!existsSync(envFile)) {
+    throw new Error(
+      `Missing env file "${envFile}". Create it first with:\n  node scripts/create-ngo.mjs <slug> "<NGO Name>" "" "" "<brandColor>" <port>\nSee README.md for full instructions.`
+    );
+  }
   process.loadEnvFile(envFile);
 } else if (!process.env.DATABASE_URL) {
   try {
