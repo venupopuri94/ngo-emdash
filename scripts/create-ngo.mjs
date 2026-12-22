@@ -79,7 +79,30 @@ execFileSync(
   { stdio: "inherit" }
 );
 
-console.log("5. Configuring site options (marking setup complete)...");
+console.log("5. Seeding base schema (posts collection & taxonomies)...");
+execFileSync(
+  "node",
+  [
+    "--input-type=module",
+    "-e",
+    `
+import fs from "node:fs";
+import { readdirSync } from "node:fs";
+import { createDialect } from "emdash/db/postgres";
+const kyselyDir = readdirSync("node_modules/.pnpm").find((entry) => entry.startsWith("kysely@"));
+const applyFile = readdirSync("node_modules/emdash/dist").find((entry) => entry.startsWith("apply-") && entry.endsWith(".mjs"));
+const { Kysely } = await import("./node_modules/.pnpm/" + kyselyDir + "/node_modules/kysely/dist/index.js");
+const { n: applySeed } = await import("./node_modules/emdash/dist/" + applyFile);
+const seed = JSON.parse(fs.readFileSync("seed/seed.json", "utf8"));
+const db = new Kysely({ dialect: createDialect({ connectionString: process.env.DATABASE_URL }) });
+await applySeed(db, seed, { includeContent: false, onConflict: "skip" });
+await db.destroy();
+`,
+  ],
+  { env: { ...process.env, DATABASE_URL: databaseUrl }, stdio: "inherit" }
+);
+
+console.log("6. Configuring site options (marking setup complete)...");
 const titleJson = JSON.stringify(nameArg).replaceAll("'", "''");
 const urlJson = JSON.stringify(siteUrl).replaceAll("'", "''");
 execFileSync(

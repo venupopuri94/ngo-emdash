@@ -43,7 +43,15 @@ const session = Astro.session;
 if (session) {
   const sessionUser = await session.get("user");
   if (sessionUser?.id) {
-    return Astro.redirect("/_emdash/admin");
+    const pool = getPool();
+    const res = await pool.query("SELECT id, disabled FROM users WHERE id = $1 LIMIT 1", [
+      sessionUser.id,
+    ]);
+    const existing = res.rows[0] as { id: string; disabled: number } | undefined;
+    if (existing && !existing.disabled) {
+      return Astro.redirect("/_emdash/admin");
+    }
+    session.destroy();
   }
 }
 

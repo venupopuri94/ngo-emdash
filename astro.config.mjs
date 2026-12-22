@@ -21,9 +21,19 @@ if (envFile) {
   }
 }
 
+const sessionSlug = (process.env.NGO_NAME ?? "default")
+  .toLowerCase()
+  .replace(/[^a-z0-9]+/g, "_")
+  .replace(/^_|_$/g, "");
+
 export default defineConfig({
   output: "server",
   adapter: node({ mode: "standalone" }),
+  session: {
+    cookie: {
+      name: `ngo_session_${sessionSlug}`,
+    },
+  },
   integrations: [
     react(),
     emdash({

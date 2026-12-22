@@ -1,4 +1,5 @@
 import { defineMiddleware } from "astro:middleware";
+import { getPool } from "./lib/db";
 
 const BLOCKED_AUTH_PREFIXES = [
   "/_emdash/api/setup/dev-bypass",
@@ -57,6 +58,28 @@ async function injectBfcacheGuard(response: Response): Promise<Response> {
   });
 }
 
+async function hasValidSession(context: Parameters<Parameters<typeof defineMiddleware>[0]>[0]): Promise<boolean> {
+  if (!context.session) return false;
+  const sessionUser = await context.session.get("user");
+  if (!sessionUser?.id) return false;
+
+  try {
+    const pool = getPool();
+    const res = await pool.query(
+      "SELECT id, disabled FROM users WHERE id = $1 LIMIT 1",
+      [sessionUser.id]
+    );
+    const user = res.rows[0] as { id: string; disabled: number } | undefined;
+    if (!user || user.disabled) {
+      context.session.destroy();
+      return false;
+    }
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export const onRequest = defineMiddleware(async (context, next) => {
   const { pathname } = context.url;
 
@@ -83,13 +106,13 @@ export const onRequest = defineMiddleware(async (context, next) => {
     pathname === "/_emdash/admin/setup" ||
     pathname.startsWith("/_emdash/admin/setup/")
   ) {
-    const sessionUser = context.session ? await context.session.get("user") : undefined;
-    return applyNoCacheHeaders(context.redirect(sessionUser?.id ? "/_emdash/admin" : "/admin/login"));
+    const valid = await hasValidSession(context);
+    return applyNoCacheHeaders(context.redirect(valid ? "/_emdash/admin" : "/admin/login"));
   }
 
   if (pathname === "/_emdash/admin" || pathname.startsWith("/_emdash/admin/")) {
-    const sessionUser = context.session ? await context.session.get("user") : undefined;
-    if (!sessionUser?.id) {
+    const valid = await hasValidSession(context);
+    if (!valid) {
       const target = encodeURIComponent(pathname + context.url.search);
       return applyNoCacheHeaders(context.redirect(`/admin/login?next=${target}`));
     }
